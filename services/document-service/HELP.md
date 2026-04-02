@@ -1,7 +1,7 @@
 # Read Me First
 The following was discovered as part of building this project:
 
-* The original package name 'sk.thomas.document-service' is invalid and this project uses 'sk.thomas.document_service' instead.
+* The original package name 'sk.thomas.document-service' is invalid and this project uses 'sk.thomas.document' instead.
 
 # Getting Started
 

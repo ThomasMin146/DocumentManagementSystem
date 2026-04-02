@@ -3,3 +3,6 @@ spring:
     name: document-service
 server:
   port: 8081
+app:
+  storage:
+    path: storage

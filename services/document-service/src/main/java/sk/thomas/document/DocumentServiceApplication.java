@@ -1,8 +1,10 @@
-package sk.thomas.document_service;
+package sk.thomas.document;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
+@EnableJpaAuditing
 @SpringBootApplication
 public class DocumentServiceApplication {
 

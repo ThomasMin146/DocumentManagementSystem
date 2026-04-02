@@ -1,4 +1,4 @@
-package sk.thomas.document_service;
+package sk.thomas.document;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
