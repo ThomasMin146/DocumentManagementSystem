@@ -20,4 +20,10 @@ server:
 
 app:
   storage:
-    path: storage
+    path: document-storage
+    bucket: document-service-s3-bucket-781288678997-eu-central-1-an
+
+aws:
+  ec2:
+    metadata:
+      v2: true

@@ -1,24 +1,18 @@
 package sk.thomas.document.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import sk.thomas.document.dto.DocumentRequest;
 import sk.thomas.document.dto.DocumentResponse;
 import sk.thomas.document.model.Document;
 import sk.thomas.document.service.DocumentService;
 
 import java.net.URI;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,9 +20,6 @@ import java.util.UUID;
 @RequestMapping("/documents")
 @RequiredArgsConstructor
 public class DocumentController {
-
-    @Value("${app.storage.path}")
-    private String rootPath;
 
     private final DocumentService documentService;
 
@@ -73,11 +64,7 @@ public class DocumentController {
     @GetMapping("/{id}/download")
     public ResponseEntity<Resource> download(@PathVariable UUID id) {
         Document document = documentService.getById(id);
-
-
-        Path path = Paths.get(rootPath)
-                .resolve(document.getStoragePath());
-        Resource resource = new FileSystemResource(path);
+        Resource resource = documentService.download(document);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(document.getContentType()))

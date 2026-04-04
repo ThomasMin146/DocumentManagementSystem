@@ -2,6 +2,8 @@ package sk.thomas.document.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -9,7 +11,9 @@ import sk.thomas.document.dto.DocumentRequest;
 import sk.thomas.document.enumeration.DocumentStatus;
 import sk.thomas.document.model.Document;
 import sk.thomas.document.repository.DocumentRepository;
+import software.amazon.awssdk.services.s3.S3Client;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,13 +30,22 @@ public class DocumentService {
 
     @Value("${app.storage.path}")
     private String rootPath;
+    @Value("${app.storage.bucket}")
+    private String bucket;
     private final DocumentRepository repository;
+    private final S3Client s3Client;
+    private final StorageService storageService;
 
     @Transactional
     public Document create(MultipartFile file, DocumentRequest request) {
 
         // 1. store file
-        String storagePath = saveFile(file);
+        String storagePath = null;
+        try {
+            storagePath = storageService.upload(file);
+        } catch (IOException e) {
+            throw new RuntimeException("File couldnt be stored in S3", e);
+        }
 
         // 2. calculate checksum
         String checksum = calculateChecksum(file);
@@ -65,10 +78,14 @@ public class DocumentService {
     public void delete(UUID id) {
         Document document = getById(id);
 
-        // optional: also delete file from storage
-        deleteFile(document.getStoragePath());
+        storageService.delete(document.getStoragePath());
 
         repository.delete(document);
+    }
+
+    public Resource download(Document document) {
+        InputStream inputStream = storageService.download(document.getStoragePath());
+        return new InputStreamResource(inputStream);
     }
 
     private String saveFile(MultipartFile file) {
